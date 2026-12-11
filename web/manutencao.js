@@ -11,7 +11,7 @@ async function telaManutencao() {
     mais: '<path d="M12 5v14M5 12h14"/>',
   });
   const busca = h("input", { type: "search", placeholder: "Buscar placa…", autocomplete: "off", "aria-label": "Buscar placa", oninput: desenhar });
-  const lista = h("div", { class: "ed-lista mn-lista" }, h("p", { class: "hint" }, "Carregando…"));
+  const lista = h("div", { class: "mn-wrap" }, h("p", { class: "hint" }, "Carregando…"));
   const contagem = h("span", { class: "ed-cont" });
   const edita = can("programacao.editar");
   const bOdm = edita ? h("button", { type: "button", title: "Trazer o hodômetro mais recente da planilha Odometro", onclick: () => modalAtualizarOdometro(carregarDados) }, ic("anexo"), " Atualizar hodômetro") : null;
@@ -36,37 +36,39 @@ async function telaManutencao() {
     if (r.km_restante <= lim) return h("span", { class: "ed-chip falta" }, ic("alerta"), " Faltam " + kmFmt(r.km_restante) + " km");
     return h("span", { class: "ed-chip ok" }, ic("ok"), " Faltam " + kmFmt(r.km_restante) + " km");
   }
-  function linhaItem(r) {
-    const tem = r.registro_id != null;
-    return h("div", { class: "mn-item" },
-      h("div", { class: "mn-item-t" }, h("b", {}, r.item), chipKm(r)),
-      h("div", { class: "mn-item-d" }, tem
-        ? dataBR(r.data_servico) + (r.km_servico != null ? " · " + kmFmt(r.km_servico) + " km" : " · km não informado")
-          + (r.km_desde != null ? " · rodou " + kmFmt(r.km_desde) + " km" : "")
-          + (r.km_proxima != null ? " · próxima em " + kmFmt(r.km_proxima) + " km" : "")
-        : "Nenhuma revisão registrada"));
+  function celula(r) {
+    if (!r || r.registro_id == null) return h("td", { class: "mn-c mn-vazio" }, h("span", { class: "mn-sem" }, "Sem registro"));
+    return h("td", { class: "mn-c" },
+      chipKm(r),
+      h("div", { class: "mn-c-d" }, dataBR(r.data_servico) + " · " + (r.km_servico != null ? kmFmt(r.km_servico) + " km" : "km n/i")),
+      r.km_desde != null ? h("div", { class: "mn-c-d" }, "rodou " + kmFmt(r.km_desde) + " km") : null,
+      r.km_proxima != null ? h("div", { class: "mn-c-d" }, "próxima " + kmFmt(r.km_proxima) + " km") : null);
   }
-  function cartao(v) {
+  function linhaVeic(v) {
     const k = v.km || {};
-    const itens = mnDados.resumo.filter((r) => r.conjunto_id === v.id);
     const zerou = k.km_atual != null && k.km_max != null && k.km_atual < k.km_max * 0.9;
     const dias = k.km_em ? Math.floor((new Date(hojeISO()) - new Date(k.km_em)) / 86400000) : null;
-    return h("article", { class: "ed-card mn-card" },
-      h("div", { class: "ed-placa" }, h("b", {}, v.placa_cavalo), v.placa_implemento ? h("span", {}, " / " + v.placa_implemento) : null),
-      h("div", { class: "mn-km" }, k.km_atual != null ? h("span", {}, h("b", {}, kmFmt(k.km_atual) + " km"), " em " + dataBR(k.km_em)) : "Sem hodômetro na planilha"),
-      h("div", { class: "ed-chips" },
-        zerou ? h("span", { class: "ed-chip venc", title: "O km do rastreador caiu em relação ao maior já visto. Informe o km real ao registrar." }, ic("alerta"), " Hodômetro zerado no rastreador") : null,
-        dias != null && dias > 7 ? h("span", { class: "ed-chip falta" }, ic("alerta"), " Sem leitura há " + dias + " dias") : null),
-      h("div", { class: "mn-itens" }, ...itens.map(linhaItem)),
-      h("div", { class: "mn-acoes" },
-        edita ? h("button", { type: "button", class: "ed-enviar", onclick: () => modalRegistrar(v, null, carregarDados) }, ic("mais"), " Registrar revisão") : null,
+    const por = new Map(mnDados.resumo.filter((r) => r.conjunto_id === v.id).map((r) => [r.item, r]));
+    return h("tr", {},
+      h("th", { scope: "row", class: "mn-v" },
+        h("b", {}, v.placa_cavalo), v.placa_implemento ? h("span", {}, " / " + v.placa_implemento) : null),
+      h("td", { class: "mn-c mn-odm" },
+        k.km_atual != null ? h("div", {}, h("b", {}, kmFmt(k.km_atual) + " km"), h("div", { class: "mn-c-d" }, "em " + dataBR(k.km_em))) : h("span", { class: "mn-sem" }, "Sem leitura"),
+        zerou ? h("span", { class: "ed-chip venc", title: "O km do rastreador caiu em relação ao maior já visto. Informe o km real ao registrar." }, ic("alerta"), " Zerado") : null,
+        dias != null && dias > 7 ? h("span", { class: "ed-chip falta" }, ic("alerta"), " " + dias + " dias sem leitura") : null),
+      ...mnDados.itens.map((it) => celula(por.get(it.nome))),
+      h("td", { class: "mn-c mn-acoes" },
+        edita ? h("button", { type: "button", class: "ed-enviar", onclick: () => modalRegistrar(v, null, carregarDados) }, ic("mais"), " Registrar") : null,
         h("button", { type: "button", onclick: () => modalHistoricoRevisoes(v, carregarDados) }, ic("historico"), " Histórico")));
   }
   function desenhar() {
     const q = (busca.value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
     const vis = mnDados.veic.filter((v) => !q || (v.placa_cavalo + (v.placa_implemento || "")).toUpperCase().includes(q));
     contagem.textContent = vis.length + (vis.length === 1 ? " veículo" : " veículos");
-    lista.replaceChildren(...(vis.length ? vis.map(cartao) : [h("p", { class: "hint" }, "Nenhum veículo encontrado.")]));
+    if (!vis.length) { lista.replaceChildren(h("p", { class: "hint" }, "Nenhum veículo encontrado.")); return; }
+    lista.replaceChildren(h("div", { class: "mn-tabela" }, h("table", {},
+      h("thead", {}, h("tr", {}, h("th", {}, "Veículo"), h("th", {}, "Hodômetro"), ...mnDados.itens.map((it) => h("th", {}, it.nome)), h("th", {}, "Ações"))),
+      h("tbody", {}, ...vis.map(linhaVeic)))));
   }
   async function carregarDados(aviso) {
     const [ve, km, re, it] = await Promise.all([

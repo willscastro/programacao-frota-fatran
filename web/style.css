@@ -488,14 +488,27 @@ html[data-tema="dark"] .hub-estrada{--rd-linha:#8fc3df;--asfalto:#07111a;--faixa
 @media (prefers-reduced-motion:reduce){.nv-fio,.nv-fio img{animation:none}.nv-fio{top:calc(var(--y,40)*1%)}}
 
 /* ---------- tela de Manutenção ---------- */
-.mn-lista{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+.mn-wrap{display:block}
+.mn-tabela{overflow:auto;border:1px solid var(--bd);border-radius:12px;background:var(--card,#fff);max-height:calc(100vh - 260px)}
+.mn-tabela table{border-collapse:collapse;width:100%;min-width:980px;font-size:13px}
+.mn-tabela thead th{position:sticky;top:0;z-index:2;background:var(--bg2,#eef3f6);text-align:left;padding:10px 12px;font-size:12px;font-weight:700;color:var(--tx2);border-bottom:2px solid var(--bd);white-space:nowrap}
+.mn-tabela tbody tr{border-bottom:1px solid var(--bd2)}
+.mn-tabela tbody tr:hover{background:rgba(29,154,213,.06)}
+.mn-tabela td,.mn-tabela tbody th{padding:10px 12px;vertical-align:top;text-align:left}
+.mn-tabela tbody th{position:sticky;left:0;background:inherit;font-weight:400;white-space:nowrap;border-right:1px solid var(--bd2)}
+.mn-tabela tbody th b{font-size:15px}
+.mn-c .ed-chip{margin:0 4px 4px 0;white-space:nowrap}
+.mn-c-d{font-size:12px;color:var(--tx2);margin-top:2px}
+.mn-sem{font-size:12px;color:var(--tx2);opacity:.7}
+.mn-odm b{font-size:14px;color:var(--gf)}
+.mn-tabela td.mn-acoes{display:table-cell;white-space:nowrap}
+.mn-tabela td.mn-acoes button{display:flex;align-items:center;gap:6px;width:100%;justify-content:center;margin:0 0 6px}
+.mn-sem{white-space:nowrap}
 .mn-km{font-size:14px;color:var(--tx2)}.mn-km b{color:var(--gf);font-size:16px}
 .mn-itens{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px}
 .mn-item{border-top:1px solid var(--bd2);padding-top:8px}
 .mn-item-t{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
 .mn-item-d{font-size:12px;color:var(--tx2);margin-top:3px}
-.mn-acoes{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}
-.mn-acoes button{flex:1 1 auto}
 .ed .ed-chip.venc{color:#9b1c1c;border-color:#f0a3a3;background:#fdecec}
 .mn-hist{border-bottom:1px solid var(--bd);padding:8px 0}
 .mn-prev{max-height:220px;overflow:auto;border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font-size:13px;display:grid;gap:3px}
