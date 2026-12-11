@@ -6,3 +6,6 @@
 -- RLS: ler = quadro.ver; registrar/alterar/excluir = programacao.editar; prog_odometro sem escrita pelo app (importação/service_role).
 -- (definições completas aplicadas via migração "manutencao_revisoes_e_hodometro")
 -- Carga inicial: 20/11 a 10/12/2026 (coluna "Hodômetro Final" da planilha Odometro). Falta a rotina de atualização contínua.
+
+-- manutencao_feito_internamente (aplicada via MCP): coluna feito_interno boolean em prog_manutencao_registros
+-- e feito_interno exposto no final de prog_manutencao_resumo_v.

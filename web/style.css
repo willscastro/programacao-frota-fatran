@@ -515,3 +515,9 @@ html[data-tema="dark"] .hub-estrada{--rd-linha:#8fc3df;--asfalto:#07111a;--faixa
 .ed .ed-chip.venc{color:#9b1c1c;border-color:#f0a3a3;background:#fdecec}
 .mn-hist{border-bottom:1px solid var(--bd);padding:8px 0}
 .mn-prev{max-height:220px;overflow:auto;border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font-size:13px;display:grid;gap:3px}
+
+.mn-int{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:1px 8px;border-radius:999px;background:#e3f1f9;color:#0A74AA;font-size:11px;font-weight:700;vertical-align:middle}
+.mn-int svg{width:12px;height:12px}
+.mn-c .mn-int{display:flex;width:max-content;margin:4px 0 0}
+.mn-check{display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer;font-weight:600}
+.mn-check input{width:20px;height:20px;margin:0;flex:none}

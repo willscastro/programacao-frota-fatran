@@ -50,6 +50,7 @@ async function telaManutencao() {
     if (!r || r.registro_id == null) return h("td", cls("mn-c mn-vazio"), h("span", { class: "mn-sem" }, edita ? "+ Registrar" : "Sem registro"));
     return h("td", cls("mn-c"),
       chipKm(r),
+      r.feito_interno ? h("span", { class: "mn-int", title: "Feito internamente" }, ic("ok"), " Interno") : null,
       h("div", { class: "mn-c-d" }, dataBR(r.data_servico) + " · " + (r.km_servico != null ? kmFmt(r.km_servico) + " km" : "km n/i")),
       r.km_desde != null ? h("div", { class: "mn-c-d" }, "rodou " + kmFmt(r.km_desde) + " km") : null,
       r.km_proxima != null ? h("div", { class: "mn-c-d" }, "próxima " + kmFmt(r.km_proxima) + " km") : null);
@@ -111,10 +112,11 @@ function modalRegistrar(v, item, depois, reg) {
     data: h("input", { type: "date", value: hojeISO(), max: hojeISO() }),
     km: h("input", { type: "number", inputmode: "numeric", min: "0", step: "1", placeholder: "Automático (planilha)" }),
     intervalo: h("input", { type: "number", inputmode: "numeric", min: "1", step: "1", placeholder: "Opcional, ex.: 30000" }),
+    interno: h("input", { type: "checkbox", id: "mn-interno" }),
     obs: h("textarea", { rows: 2, maxlength: 600, placeholder: "Oficina, peças, observações…" }),
   };
   if (item) f.item.value = item;
-  if (reg) { f.item.value = reg.item; f.data.value = reg.data_servico; f.km.value = reg.km == null ? "" : reg.km; f.intervalo.value = reg.intervalo_km == null ? "" : reg.intervalo_km; f.obs.value = reg.obs || ""; }
+  if (reg) { f.item.value = reg.item; f.data.value = reg.data_servico; f.km.value = reg.km == null ? "" : reg.km; f.intervalo.value = reg.intervalo_km == null ? "" : reg.intervalo_km; f.obs.value = reg.obs || ""; f.interno.checked = !!reg.feito_interno; }
   const sug = h("p", { class: "hint", style: "margin:4px 0 0" });
   const erro = h("div", { class: "err" });
   async function sugerir() {
@@ -132,6 +134,7 @@ function modalRegistrar(v, item, depois, reg) {
     h("label", {}, "Data do serviço"), f.data,
     h("label", {}, "Km do veículo no serviço"), f.km, sug,
     h("label", {}, "Próxima revisão a cada (km)"), f.intervalo,
+    h("label", { for: "mn-interno", class: "mn-check" }, f.interno, h("span", {}, "Feito internamente (na oficina da Fatran)")),
     h("label", {}, "Observações"), f.obs, erro,
     h("div", { class: "row", style: "margin-top:12px;justify-content:flex-end" },
       h("button", { onclick: () => mo.fechar() }, "Cancelar"),
@@ -141,7 +144,7 @@ function modalRegistrar(v, item, depois, reg) {
         const dados = { conjunto_id: v.id, item: f.item.value, data_servico: f.data.value,
           km: f.km.value !== "" ? parseInt(f.km.value, 10) : null,
           intervalo_km: f.intervalo.value !== "" ? parseInt(f.intervalo.value, 10) : null,
-          obs: f.obs.value.trim() || null, criado_por: S.perfil.id, atualizado_por: S.perfil.id };
+          feito_interno: f.interno.checked, obs: f.obs.value.trim() || null, criado_por: S.perfil.id, atualizado_por: S.perfil.id };
         if (reg) { delete dados.criado_por; delete dados.conjunto_id; }
         const { error } = reg ? await sb.from("prog_manutencao_registros").update(dados).eq("id", reg.id) : await sb.from("prog_manutencao_registros").insert(dados);
         if (error) { erro.textContent = traduzErro(error); e.target.disabled = false; return; }
@@ -167,7 +170,7 @@ async function modalHistoricoRevisoes(v, depois) {
         toast("Registro apagado."); await desenhar(); depois && depois();
       };
       return h("div", { class: "mn-hist" },
-        h("div", {}, h("b", {}, r.item), " · " + dataBR(r.data_servico)),
+        h("div", {}, h("b", {}, r.item), " · " + dataBR(r.data_servico), r.feito_interno ? h("span", { class: "mn-int" }, ic("ok"), " Interno") : null),
         h("div", { class: "hint", style: "margin:2px 0" }, (r.km != null ? kmFmt(r.km) + " km (" + (r.km_origem === "manual" ? "digitado" : "da planilha") + ")" : "km não informado")
           + (r.intervalo_km ? " · a cada " + kmFmt(r.intervalo_km) + " km" : "")),
         r.obs ? h("div", { class: "hint", style: "margin:2px 0" }, r.obs) : null,
