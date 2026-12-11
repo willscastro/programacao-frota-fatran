@@ -92,7 +92,7 @@ async function telaManutencao() {
 }
 
 // ---------- registrar uma revisão ----------
-function modalRegistrar(v, item, depois) {
+function modalRegistrar(v, item, depois, reg) {
   const itens = mnDados.itens.length ? mnDados.itens : [{ nome: "Outros" }];
   const f = {
     item: h("select", {}, ...itens.map((i) => h("option", { value: i.nome }, i.nome))),
@@ -102,6 +102,7 @@ function modalRegistrar(v, item, depois) {
     obs: h("textarea", { rows: 2, maxlength: 600, placeholder: "Oficina, peças, observações…" }),
   };
   if (item) f.item.value = item;
+  if (reg) { f.item.value = reg.item; f.data.value = reg.data_servico; f.km.value = reg.km == null ? "" : reg.km; f.intervalo.value = reg.intervalo_km == null ? "" : reg.intervalo_km; f.obs.value = reg.obs || ""; }
   const sug = h("p", { class: "hint", style: "margin:4px 0 0" });
   const erro = h("div", { class: "err" });
   async function sugerir() {
@@ -113,7 +114,7 @@ function modalRegistrar(v, item, depois) {
   }
   function padrao() { const i = itens.find((x) => x.nome === f.item.value); if (i && i.intervalo_km && !f.intervalo.value) f.intervalo.placeholder = "Padrão: " + kmFmt(i.intervalo_km) + " km"; else f.intervalo.placeholder = "Opcional, ex.: 30000"; }
   f.data.onchange = sugerir; f.item.onchange = padrao;
-  const mo = modal("Registrar revisão", h("div", {},
+  const mo = modal(reg ? "Editar revisão" : "Registrar revisão", h("div", {},
     h("p", { class: "hint", style: "margin:8px 0 0" }, v.placa_cavalo + (v.tipo ? " · " + v.tipo : "")),
     h("label", {}, "O que foi feito"), f.item,
     h("label", {}, "Data do serviço"), f.data,
@@ -129,9 +130,10 @@ function modalRegistrar(v, item, depois) {
           km: f.km.value !== "" ? parseInt(f.km.value, 10) : null,
           intervalo_km: f.intervalo.value !== "" ? parseInt(f.intervalo.value, 10) : null,
           obs: f.obs.value.trim() || null, criado_por: S.perfil.id, atualizado_por: S.perfil.id };
-        const { error } = await sb.from("prog_manutencao_registros").insert(dados);
+        if (reg) { delete dados.criado_por; delete dados.conjunto_id; }
+        const { error } = reg ? await sb.from("prog_manutencao_registros").update(dados).eq("id", reg.id) : await sb.from("prog_manutencao_registros").insert(dados);
         if (error) { erro.textContent = traduzErro(error); e.target.disabled = false; return; }
-        mo.fechar(); toast("Revisão registrada."); depois && depois();
+        mo.fechar(); toast(reg ? "Revisão alterada." : "Revisão registrada."); depois && depois();
       } }, "Salvar"))));
   sugerir(); padrao();
 }
@@ -157,7 +159,7 @@ async function modalHistoricoRevisoes(v, depois) {
         h("div", { class: "hint", style: "margin:2px 0" }, (r.km != null ? kmFmt(r.km) + " km (" + (r.km_origem === "manual" ? "digitado" : "da planilha") + ")" : "km não informado")
           + (r.intervalo_km ? " · a cada " + kmFmt(r.intervalo_km) + " km" : "")),
         r.obs ? h("div", { class: "hint", style: "margin:2px 0" }, r.obs) : null,
-        can("programacao.editar") ? h("div", { style: "margin-top:4px" }, ap) : null);
+        can("programacao.editar") ? h("div", { class: "row", style: "margin-top:4px;gap:6px" }, h("button", { type: "button", onclick: () => modalRegistrar(v, null, async () => { await desenhar(); depois && depois(); }, r) }, "Editar"), ap) : null);
     }));
   }
   await desenhar();
