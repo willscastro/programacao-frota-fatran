@@ -36,9 +36,19 @@ async function telaManutencao() {
     if (r.km_restante <= lim) return h("span", { class: "ed-chip falta" }, ic("alerta"), " Faltam " + kmFmt(r.km_restante) + " km");
     return h("span", { class: "ed-chip ok" }, ic("ok"), " Faltam " + kmFmt(r.km_restante) + " km");
   }
-  function celula(r) {
-    if (!r || r.registro_id == null) return h("td", { class: "mn-c mn-vazio" }, h("span", { class: "mn-sem" }, "Sem registro"));
-    return h("td", { class: "mn-c" },
+  async function editarCelula(v, nome, r) {
+    if (r && r.registro_id != null) {
+      const { data, error } = await sb.from("prog_manutencao_registros").select("*").eq("id", r.registro_id).single();
+      if (error) { toast(traduzErro(error)); return; }
+      modalRegistrar(v, null, carregarDados, data);
+    } else modalRegistrar(v, nome, carregarDados);
+  }
+  function celula(v, nome, r) {
+    const ed = edita ? { class: "mn-edit", tabindex: "0", role: "button", title: r && r.registro_id != null ? "Clique para editar esta revisão" : "Clique para registrar",
+      onclick: () => editarCelula(v, nome, r), onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); editarCelula(v, nome, r); } } } : {};
+    const cls = (x) => ({ ...ed, class: x + (ed.class ? " " + ed.class : "") });
+    if (!r || r.registro_id == null) return h("td", cls("mn-c mn-vazio"), h("span", { class: "mn-sem" }, edita ? "+ Registrar" : "Sem registro"));
+    return h("td", cls("mn-c"),
       chipKm(r),
       h("div", { class: "mn-c-d" }, dataBR(r.data_servico) + " · " + (r.km_servico != null ? kmFmt(r.km_servico) + " km" : "km n/i")),
       r.km_desde != null ? h("div", { class: "mn-c-d" }, "rodou " + kmFmt(r.km_desde) + " km") : null,
@@ -56,7 +66,7 @@ async function telaManutencao() {
         k.km_atual != null ? h("div", {}, h("b", {}, kmFmt(k.km_atual) + " km"), h("div", { class: "mn-c-d" }, "em " + dataBR(k.km_em))) : h("span", { class: "mn-sem" }, "Sem leitura"),
         zerou ? h("span", { class: "ed-chip venc", title: "O km do rastreador caiu em relação ao maior já visto. Informe o km real ao registrar." }, ic("alerta"), " Zerado") : null,
         dias != null && dias > 7 ? h("span", { class: "ed-chip falta" }, ic("alerta"), " " + dias + " dias sem leitura") : null),
-      ...mnDados.itens.map((it) => celula(por.get(it.nome))),
+      ...mnDados.itens.map((it) => celula(v, it.nome, por.get(it.nome))),
       h("td", { class: "mn-c mn-acoes" },
         edita ? h("button", { type: "button", class: "ed-enviar", onclick: () => modalRegistrar(v, null, carregarDados) }, ic("mais"), " Registrar") : null,
         h("button", { type: "button", onclick: () => modalHistoricoRevisoes(v, carregarDados) }, ic("historico"), " Histórico")));
