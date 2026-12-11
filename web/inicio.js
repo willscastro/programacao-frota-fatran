@@ -5,7 +5,7 @@ const MODULOS = [
   { id: "docs", nome: "Envio de documentos", icone: "m_docs", perm: "quadro.ver", desc: "CNH, CRLV, MOPP e demais documentos, com link temporário e envio por WhatsApp." },
   { id: "painel", nome: "Indicadores", icone: "m_painel", perm: "dashboard.ver", desc: "Esperas, ocupação da frota e cargas por região, num só lugar." },
   { id: "mapa", nome: "Mapa e rastreamento", icone: "m_mapa", breve: true, desc: "Onde cada conjunto está agora, com a posição vinda do rastreador." },
-  { id: "manut", nome: "Manutenção", icone: "m_manut", breve: true, desc: "Agenda de oficina, custos e histórico de paradas por veículo." },
+  { id: "manut", nome: "Manutenção", icone: "m_manut", desc: "Revisões feitas em cada veículo (óleo, filtros, diferencial, caixa) e km rodado desde a última." },
   { id: "adm", nome: "Administração", icone: "m_admin", perm: "usuarios.gerenciar", desc: "Usuários, perfis e permissões de cada módulo." },
 ];
 const ICONES_INICIO = {
@@ -309,7 +309,8 @@ function mostrarInicioLayout() { if (window.__hubLayout) window.__hubLayout(); }
 // Abre o módulo escolhido. Os módulos usam o quadro como base (dados e permissões já carregados).
 async function abrirModulo(id) {
   MUSICA.parar();
-  if (id === "mapa" || id === "manut") return;
+  if (id === "mapa") return;
+  if (id === "manut") return telaManutencao(); // tela própria: não abre o quadro
   if (id === "docs") return telaEnvioDocs(); // tela própria: não abre o quadro
   if (id === "painel") return telaIndicadores(); // tela própria: não abre o quadro
   const primeira = !S.quadroIniciado;

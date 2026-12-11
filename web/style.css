@@ -486,3 +486,16 @@ html[data-tema="dark"] .hub-estrada{--rd-linha:#8fc3df;--asfalto:#07111a;--faixa
 .he-montes{position:absolute;left:0;right:0;bottom:calc(36px*var(--s,1) - 5px*var(--s,1));height:0;zoom:var(--s,1);pointer-events:none}
 .he-montes img{position:absolute;bottom:0;height:auto;transform:translateX(-10%);filter:drop-shadow(0 0 1px rgba(29,154,213,.7))}
 @media (prefers-reduced-motion:reduce){.nv-fio,.nv-fio img{animation:none}.nv-fio{top:calc(var(--y,40)*1%)}}
+
+/* ---------- tela de Manutenção ---------- */
+.mn-lista{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+.mn-km{font-size:14px;color:var(--tx2)}.mn-km b{color:var(--gf);font-size:16px}
+.mn-itens{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px}
+.mn-item{border-top:1px solid var(--bd2);padding-top:8px}
+.mn-item-t{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.mn-item-d{font-size:12px;color:var(--tx2);margin-top:3px}
+.mn-acoes{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}
+.mn-acoes button{flex:1 1 auto}
+.ed .ed-chip.venc{color:#9b1c1c;border-color:#f0a3a3;background:#fdecec}
+.mn-hist{border-bottom:1px solid var(--bd);padding:8px 0}
+.mn-prev{max-height:220px;overflow:auto;border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font-size:13px;display:grid;gap:3px}
