@@ -65,6 +65,8 @@ async function telaManutencao() {
         h("b", {}, v.placa_cavalo), v.placa_implemento ? h("span", {}, " / " + v.placa_implemento) : null),
       h("td", { class: "mn-c mn-odm" },
         k.km_atual != null ? h("div", {}, h("b", {}, kmFmt(k.km_atual) + " km"), h("div", { class: "mn-c-d" }, "em " + dataBR(k.km_em))) : h("span", { class: "mn-sem" }, "Sem leitura"),
+        k.ajuste_km != null ? h("div", { class: "mn-c-d", title: "O km do rastreador foi corrigido com o km real informado" }, "ajustado pelo km real") : null,
+        edita ? h("button", { type: "button", class: "mn-lnk", onclick: () => modalKmReal(v, k, carregarDados) }, "Informar km real") : null,
         zerou ? h("span", { class: "ed-chip venc", title: "O km do rastreador caiu em relação ao maior já visto. Informe o km real ao registrar." }, ic("alerta"), " Zerado") : null,
         dias != null && dias > 7 ? h("span", { class: "ed-chip falta" }, ic("alerta"), " " + dias + " dias sem leitura") : null),
       ...mnDados.itens.map((it) => celula(v, it.nome, por.get(it.nome))),
@@ -284,4 +286,25 @@ function modalAtualizarOdometro(depois) {
     }
     mo.fechar(); toast(n + " leituras gravadas."); depois && depois();
   }
+}
+
+
+// ---------- informar o km real (corrige o hodômetro do rastreador quando ele zera) ----------
+function modalKmReal(v, k, depois) {
+  const km = h("input", { type: "number", inputmode: "numeric", min: "1", step: "1", placeholder: "Ex.: 282562" });
+  const erro = h("div", { class: "err" });
+  const mo = modal("Km real de " + v.placa_cavalo, h("div", {},
+    h("p", { class: "hint", style: "margin:8px 0" }, "Hoje o sistema mostra " + kmFmt(k.km_atual) + " km (leitura de " + dataBR(k.km_em) + "). Se o rastreador zerou, informe o km do painel do caminhão. As próximas leituras da planilha passam a somar sobre esse valor."),
+    h("label", {}, "Km real no painel"), km, erro,
+    h("div", { class: "row", style: "margin-top:12px;justify-content:flex-end" },
+      h("button", { onclick: () => mo.fechar() }, "Cancelar"),
+      h("button", { class: "pri", onclick: async (e) => {
+        const n = parseInt(km.value, 10);
+        if (!(n > 0)) { erro.textContent = "Informe o km."; return; }
+        e.target.disabled = true;
+        const { error } = await sb.rpc("prog_definir_km_real", { p_placa: v.placa_cavalo, p_km: n, p_obs: "Km real informado na tela em " + hojeISO() });
+        if (error) { erro.textContent = traduzErro(error); e.target.disabled = false; return; }
+        mo.fechar(); toast("Km real atualizado."); depois && depois();
+      } }, "Salvar"))));
+  setTimeout(() => km.focus(), 50);
 }

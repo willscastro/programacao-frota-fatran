@@ -9,3 +9,6 @@
 
 -- manutencao_feito_internamente (aplicada via MCP): coluna feito_interno boolean em prog_manutencao_registros
 -- e feito_interno exposto no final de prog_manutencao_resumo_v.
+
+-- odometro_ajuste_km_real (aplicada via MCP): tabela prog_odometro_ajustes (valor somado ao km do rastreador a partir de uma data),
+-- funcao prog_km_ajustado, prog_km_atual_v com ajuste_km, gatilho de preenchimento do km usando o ajuste, RPC prog_definir_km_real(placa, km, obs).
