@@ -1,4 +1,4 @@
--- STATUS: PENDENTE. Rodar uma vez no SQL Editor do Supabase.
+-- STATUS: APLICADO em 30/12/2026.
 -- 0021 · Diretoria vê o módulo RH e os indicadores, só para consulta.
 -- Quem tem rh.consultar lê os tickets; lançar, corrigir, fechar e reabrir continuam exigindo rh.tickets.
 begin;
