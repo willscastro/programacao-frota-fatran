@@ -1,7 +1,7 @@
 // Módulo RH: porta de entrada das funções do RH. Função nova = mais uma linha em FUNCOES_RH.
 // Depende de app.js, inicio.js e tickets.js.
 const FUNCOES_RH = [
-  { nome: "Tickets dos motoristas", icone: "m_ticket", perm: "rh.tickets", desc: "Almoço, janta e pernoite calculados do relatório de jornada, com fechamento do mês e folha para assinar.", abrir: () => telaTickets() },
+  { nome: "Tickets dos motoristas", icone: "m_ticket", ver: () => podeVerRH(), desc: "Almoço, janta e pernoite calculados do relatório de jornada, com fechamento do mês e folha para assinar.", abrir: () => telaTickets() },
 ];
 function cascaRH(icone, titulo, desc, voltar, ...conteudo) {
   Object.assign(ICONES, ICONES_INICIO);
@@ -21,7 +21,7 @@ function cascaRH(icone, titulo, desc, voltar, ...conteudo) {
 function telaRH() {
   S.tela = "rh";
   cascaRH("m_rh", "RH", "Escolha a função.", null,
-    h("div", { class: "ed-lista" }, FUNCOES_RH.filter((f) => can(f.perm)).map((f) => {
+    h("div", { class: "ed-lista" }, FUNCOES_RH.filter((f) => f.ver()).map((f) => {
       Object.assign(ICONES, ICONES_INICIO);
       return h("button", { type: "button", class: "ed-card rh-card", onclick: f.abrir }, h("span", { class: "rh-ic" }, ic(f.icone)), h("b", {}, f.nome), h("span", {}, f.desc));
     })));

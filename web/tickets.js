@@ -2,6 +2,7 @@
 // calcula o pagamento, guarda o mês no banco e imprime a folha para assinar.
 // Os arquivos são lidos no navegador e não são enviados; o que vai para o banco é o resultado, ao clicar em Salvar.
 // Regras de cálculo: tickets/core.js, match.js e writer.js (vieram da extensão "Fatran · Preencher tickets").
+// Quem tem só rh.consultar vê tudo e imprime, mas não lança nem altera (o banco também recusa).
 // Depende de app.js, inicio.js, docs.js e rh.js.
 
 const TK_XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -16,6 +17,7 @@ async function carregarTickets(comPlanilha) {
   if (!window.TicketWriter) await carregarScript("tickets/writer.js");
   if (comPlanilha && !window.ExcelJS) await carregarScript("tickets/exceljs.min.js"); // versão corrigida: não trocar pela original
 }
+const podeLancarTickets = () => can("rh.tickets");
 function podeSairTickets() {
   if (S.semSalvar && !confirm("Há alterações que não foram salvas. Sair mesmo assim?")) return false;
   S.semSalvar = false; return true;
@@ -43,10 +45,10 @@ async function telaTickets() {
   S.tela = "tickets"; S.semSalvar = false;
   const corpo = h("div", {}, h("p", { class: "hint" }, "Carregando…"));
   cascaRH("m_ticket", "Tickets dos motoristas", "Um lançamento por mês, do dia 15 ao dia 14.", { nome: "RH", ir: telaRH },
-    h("div", { class: "ed-barra" }, h("h2", { style: "flex:1;margin:0;font-size:18px" }, "Meses lançados"), h("button", { type: "button", onclick: () => telaIndicadoresTickets() }, ic("m_painel"), " Histórico e indicadores"), h("button", { type: "button", class: "tk-pri", onclick: () => telaNovoTicket() }, "Lançar mês")), corpo);
+    h("div", { class: "ed-barra" }, h("h2", { style: "flex:1;margin:0;font-size:18px" }, "Meses lançados"), h("button", { type: "button", onclick: () => telaIndicadoresTickets() }, ic("m_painel"), " Histórico e indicadores"), podeLancarTickets() ? h("button", { type: "button", class: "tk-pri", onclick: () => telaNovoTicket() }, "Lançar mês") : null), corpo);
   const { data, error } = await sb.from("rh_ticket_fechamentos").select("*").order("inicio", { ascending: false }).limit(60);
   if (error) { corpo.replaceChildren(h("div", { class: "err" }, traduzErro(error))); return; }
-  if (!data.length) { corpo.replaceChildren(h("p", { class: "tk-info" }, "Nenhum mês lançado ainda. Clique em Lançar mês e anexe o relatório de jornada.")); return; }
+  if (!data.length) { corpo.replaceChildren(h("p", { class: "tk-info" }, "Nenhum mês lançado ainda." + (podeLancarTickets() ? " Clique em Lançar mês e anexe o relatório de jornada." : ""))); return; }
   corpo.replaceChildren(h("div", { class: "tk-meses" }, data.map((m) => h("button", { type: "button", class: "tk-mes", onclick: () => abrirMesTicket(m) },
     h("b", {}, dataBR(m.inicio) + " a " + dataBR(m.fim)),
     h("span", { class: "ed-chip " + (m.situacao === "fechado" ? "ok" : "falta") }, m.situacao === "fechado" ? "Fechado" : "Em aberto"),
@@ -169,25 +171,25 @@ function telaMesTicket(mes) {
   Object.assign(ICONES, { ok: '<path d="M20 6 9 17l-5-5"/>', imprimir: '<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/>' });
   const periodo = tkData(mes.ini) + " a " + tkData(mes.fim);
   const corpo = h("div", { class: "tk-res" });
-  cascaRH("m_ticket", periodo, "Clique no motorista para conferir e corrigir os dias.", { nome: "Tickets", ir: telaTickets }, corpo);
-  const travado = () => mes.situacao === "fechado";
+  cascaRH("m_ticket", periodo, podeLancarTickets() ? "Clique no motorista para conferir e corrigir os dias." : "Somente consulta. Clique no motorista para ver os dias.", { nome: "Tickets", ir: telaTickets }, corpo);
+  const travado = () => mes.situacao === "fechado", soVer = () => travado() || !podeLancarTickets();
   function mudou() { S.semSalvar = true; desenhar(); }
 
   function desenhar() {
     const soma = (k) => mes.folhas.reduce((t, f) => t + tkConta(f, k), 0);
     const pg = mes.folhas.map((f) => tkPagamento(f, mes.valores)), faltam = pg.filter((p) => p.total == null).length;
     const kpi = (t, v) => h("div", { class: "pn-kpi" }, h("div", { class: "hint" }, t), h("div", { class: "pn-n" }, v));
-    const nDias = (f, k, rot) => h("input", { type: "number", min: "0", max: "31", step: "1", class: "tk-n", disabled: travado(), value: f[k] == null ? "" : String(f[k]), "aria-label": rot + " de " + f.motorista,
+    const nDias = (f, k, rot) => h("input", { type: "number", min: "0", max: "31", step: "1", class: "tk-n", disabled: soVer(), value: f[k] == null ? "" : String(f[k]), "aria-label": rot + " de " + f.motorista,
       onchange: (e) => { const v = e.target.value === "" ? null : Number(e.target.value); if ((v == null && k === "antecipar") || (v != null && (!Number.isInteger(v) || v < 0 || v > 31))) { toast("Use um número de 0 a 31."); e.target.value = f[k] == null ? "" : f[k]; return; } f[k] = v; mudou(); } });
     const b = (rot, icone, fn, cls) => h("button", { type: "button", class: cls || "", onclick: fn }, icone ? ic(icone) : null, (icone ? " " : "") + rot);
     corpo.replaceChildren(
       h("div", { class: "ed-barra" }, h("span", { class: "ed-chip " + (travado() ? "ok" : "falta") }, travado() ? "Fechado" : S.semSalvar ? "Não salvo" : "Em aberto"), h("span", { style: "flex:1" }),
-        mes.id ? b("Histórico", "historico", verHistorico) : null, b("Imprimir folhas", "imprimir", () => imprimirTickets(mes, mes.folhas)), b("Preencher planilha do DP", "planilha", preencherPlanilha),
-        travado() ? b("Reabrir", null, () => situacao("rascunho")) : mes.id && !S.semSalvar ? b("Fechar mês", null, () => situacao("fechado")) : null,
-        travado() ? null : b("Salvar", null, salvar, "tk-pri")),
+        mes.id ? b("Histórico", "historico", verHistorico) : null, b("Imprimir folhas", "imprimir", () => imprimirTickets(mes, mes.folhas)), podeLancarTickets() ? b("Preencher planilha do DP", "planilha", preencherPlanilha) : null,
+        !podeLancarTickets() ? null : travado() ? b("Reabrir", null, () => situacao("rascunho")) : mes.id && !S.semSalvar ? b("Fechar mês", null, () => situacao("fechado")) : null,
+        soVer() ? null : b("Salvar", null, salvar, "tk-pri")),
       h("div", { class: "pn-kpis", style: "margin:0 0 14px" }, kpi("Almoços", soma("AL")), kpi("Jantas", soma("JT")), kpi("Pernoites", soma("PE")),
         kpi("Valor utilizado", BRL(pg.reduce((t, p) => t + p.usado, 0))), kpi("Total a pagar", faltam ? "—" : BRL(pg.reduce((t, p) => t + p.total, 0))), kpi("Dias a conferir", mes.folhas.reduce((t, f) => t + tkConferir(f), 0))),
-      faltam ? h("p", { class: "tk-info" }, h("span", { class: "av" }, "Informe os dias antecipados no mês passado de " + faltam + (faltam === 1 ? " motorista" : " motoristas") + " para calcular o total a pagar.")) : "",
+      faltam ? h("p", { class: "tk-info" }, h("span", { class: "av" }, (podeLancarTickets() ? "Informe os" : "O RH ainda não informou os") + " dias antecipados no mês passado de " + faltam + (faltam === 1 ? " motorista" : " motoristas") + (podeLancarTickets() ? " para calcular o total a pagar." : ". Sem isso não há total a pagar."))) : "",
       h("div", { class: "mn-tabela" }, h("table", {},
         h("thead", {}, h("tr", {}, ["Motorista", "Conferir"].map((t) => h("th", {}, t)), ["Almoço", "Janta", "Pernoite", "Utilizado", "Dias antecipados", "Dias a antecipar", "Total a pagar"].map((t) => h("th", { class: "n" }, t)))),
         h("tbody", {}, mes.folhas.map((f, i) => { const n = tkConferir(f); return h("tr", {},
@@ -196,11 +198,11 @@ function telaMesTicket(mes) {
           ["AL", "JT", "PE"].map((k) => h("td", { class: "n" }, tkConta(f, k))), h("td", { class: "n" }, BRL(pg[i].usado)),
           h("td", { class: "n" }, nDias(f, "antecipados", "Dias antecipados")), h("td", { class: "n" }, nDias(f, "antecipar", "Dias a antecipar")),
           h("td", { class: "n" }, h("b", {}, pg[i].total == null ? "—" : BRL(pg[i].total)))); })))),
-      h("p", { class: "tk-info" }, "Total a pagar = dias a antecipar − (dias antecipados − utilizado), com o dia valendo " + BRL(mes.valores.al + mes.valores.jt + mes.valores.pe) + ". Férias, faltas e atestados não vêm no relatório: corrija clicando no motorista."));
+      h("p", { class: "tk-info" }, "Total a pagar = dias a antecipar − (dias antecipados − utilizado), com o dia valendo " + BRL(mes.valores.al + mes.valores.jt + mes.valores.pe) + ". " + (podeLancarTickets() ? "Férias, faltas e atestados não vêm no relatório: corrija clicando no motorista." : "")));
   }
 
   function editarFolha(f) {
-    const tb = h("tbody"), tot = h("p", { class: "tk-info" }), ro = travado();
+    const tb = h("tbody"), tot = h("p", { class: "tk-info" }), ro = soVer();
     function linha(d) {
       const tr = h("tr", { class: d.E === "PERNOITOU NA BASE" ? "base" : /^(DSR|DSE)$/.test(d.E) ? "dsr" : /^F[ÉE]RIAS/.test(d.E) ? "ferias" : "" });
       const refaz = () => { d.manual = true; d.conferido = true; S.semSalvar = true; const nova = linha(d); tr.replaceWith(nova); total(); };

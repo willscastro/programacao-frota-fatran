@@ -6,7 +6,7 @@ const MODULOS = [
   { id: "painel", nome: "Indicadores", icone: "m_painel", perm: "dashboard.ver", desc: "Esperas, ocupação da frota e cargas por região, num só lugar." },
   { id: "mapa", nome: "Mapa e rastreamento", icone: "m_mapa", perm: "quadro.ver", breve: true, desc: "Onde cada conjunto está agora, com a posição vinda do rastreador." },
   { id: "manut", nome: "Manutenção", icone: "m_manut", perm: "quadro.ver", desc: "Revisões feitas em cada veículo (óleo, filtros, diferencial, caixa) e km rodado desde a última." },
-  { id: "rh", nome: "RH", icone: "m_rh", perm: "rh.tickets", desc: "Funções do RH: tickets dos motoristas (almoço, janta e pernoite), com cálculo, fechamento do mês e folha para assinar." },
+  { id: "rh", nome: "RH", icone: "m_rh", ver: () => podeVerRH(), desc: "Funções do RH: tickets dos motoristas (almoço, janta e pernoite), com cálculo, fechamento do mês e folha para assinar." },
   { id: "adm", nome: "Administração", icone: "m_admin", perm: "usuarios.gerenciar", desc: "Usuários, perfis e permissões de cada módulo." },
 ];
 const ICONES_INICIO = {
@@ -206,7 +206,7 @@ function estiloHub() { try { const v = localStorage.getItem("fatran_estilo_hub")
 function mostrarInicio() {
   Object.assign(ICONES, ICONES_INICIO);
   S.tela = "inicio"; inicioSel = null;
-  const mods = MODULOS.filter((m) => !m.perm || can(m.perm));
+  const mods = MODULOS.filter((m) => (m.ver ? m.ver() : !m.perm || can(m.perm)));
   let estilo = estiloHub();
   const pag = h("div", { class: "hub est-" + estilo });
   const dica = h("p", { class: "hub-dica" }, "Toque na logo para abrir os módulos");

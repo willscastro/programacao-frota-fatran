@@ -7,6 +7,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const S = { custoDia: 1500, perfil: null, perms: new Set(), dia: null, status: [], rows: [], tipos: {}, lado: "right", aberto: null, canal: null, desfazer: [], tela: "quadro", motoristas: [], pref: JSON.parse(JSON.stringify({ piscar: { programacao: true, aguardando_carga: true, aguardando_desc: true, manutencao: true, esperas: true }, limiteMin: 0 })), filtro: { tipo: "", resumo: "" } };
 const $app = document.getElementById("app");
 const can = (p) => S.perms.has(p);
+const podeVerRH = () => can("rh.tickets") || can("rh.consultar"); // rh.tickets lança e fecha; rh.consultar só vê
 
 // ---------- utilidades ----------
 function h(tag, attrs, ...filhos) {
@@ -145,7 +146,7 @@ async function iniciar() {
   if (S.perfil.deve_trocar_senha) { await telaTrocaSenha(); S.perfil.deve_trocar_senha = false; }
   const m = await sb.from("prog_papel_permissoes").select("permissao").eq("papel", S.perfil.papel);
   S.perms = new Set((m.data || []).map((x) => x.permissao));
-  if (!can("quadro.ver") && !can("rh.tickets")) { await sb.auth.signOut(); return telaLogin("Seu perfil não tem acesso ao sistema."); }
+  if (!can("quadro.ver") && !podeVerRH()) { await sb.auth.signOut(); return telaLogin("Seu perfil não tem acesso ao sistema."); }
 
   if (can("quadro.ver")) await sb.rpc("prog_garantir_dia"); // cria o dia de hoje se ainda não existir
   const hoje = await sb.rpc("prog_hoje");
