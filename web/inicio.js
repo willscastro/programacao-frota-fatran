@@ -4,8 +4,9 @@ const MODULOS = [
   { id: "prog", nome: "Planilha de Programação", icone: "m_kanban", perm: "quadro.ver", desc: "O quadro do dia: status, motoristas, cargas, esperas e alertas em tempo real." },
   { id: "docs", nome: "Envio de documentos", icone: "m_docs", perm: "quadro.ver", desc: "CNH, CRLV, MOPP e demais documentos, com link temporário e envio por WhatsApp." },
   { id: "painel", nome: "Indicadores", icone: "m_painel", perm: "dashboard.ver", desc: "Esperas, ocupação da frota e cargas por região, num só lugar." },
-  { id: "mapa", nome: "Mapa e rastreamento", icone: "m_mapa", breve: true, desc: "Onde cada conjunto está agora, com a posição vinda do rastreador." },
-  { id: "manut", nome: "Manutenção", icone: "m_manut", desc: "Revisões feitas em cada veículo (óleo, filtros, diferencial, caixa) e km rodado desde a última." },
+  { id: "mapa", nome: "Mapa e rastreamento", icone: "m_mapa", perm: "quadro.ver", breve: true, desc: "Onde cada conjunto está agora, com a posição vinda do rastreador." },
+  { id: "manut", nome: "Manutenção", icone: "m_manut", perm: "quadro.ver", desc: "Revisões feitas em cada veículo (óleo, filtros, diferencial, caixa) e km rodado desde a última." },
+  { id: "rh", nome: "RH", icone: "m_rh", perm: "rh.tickets", desc: "Funções do RH: tickets dos motoristas (almoço, janta e pernoite), com cálculo, fechamento do mês e folha para assinar." },
   { id: "adm", nome: "Administração", icone: "m_admin", perm: "usuarios.gerenciar", desc: "Usuários, perfis e permissões de cada módulo." },
 ];
 const ICONES_INICIO = {
@@ -15,6 +16,8 @@ const ICONES_INICIO = {
   m_mapa: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
   m_manut: '<path d="M14.5 6.5a4 4 0 0 1 5.2-3.5l-2.5 2.5 1.8 1.8 2.5-2.5a4 4 0 0 1-5 5.2L8 18.5a2.1 2.1 0 0 1-3-3z"/>',
   m_admin: '<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  m_rh: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.4A6.5 6.5 0 0 1 21.5 20"/>',
+  m_ticket: '<path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="M14 5v2.5M14 10.8v2.4M14 16.5V19"/>',
   lua: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
   sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   musica: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
@@ -311,6 +314,7 @@ async function abrirModulo(id) {
   MUSICA.parar();
   if (id === "mapa") return;
   if (id === "manut") return telaManutencao(); // tela própria: não abre o quadro
+  if (id === "rh") return telaRH(); // tela própria: não abre o quadro
   if (id === "docs") return telaEnvioDocs(); // tela própria: não abre o quadro
   if (id === "painel") return telaIndicadores(); // tela própria: não abre o quadro
   const primeira = !S.quadroIniciado;

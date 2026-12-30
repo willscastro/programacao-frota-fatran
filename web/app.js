@@ -145,9 +145,9 @@ async function iniciar() {
   if (S.perfil.deve_trocar_senha) { await telaTrocaSenha(); S.perfil.deve_trocar_senha = false; }
   const m = await sb.from("prog_papel_permissoes").select("permissao").eq("papel", S.perfil.papel);
   S.perms = new Set((m.data || []).map((x) => x.permissao));
-  if (!can("quadro.ver")) { await sb.auth.signOut(); return telaLogin("Seu perfil não tem acesso ao quadro."); }
+  if (!can("quadro.ver") && !can("rh.tickets")) { await sb.auth.signOut(); return telaLogin("Seu perfil não tem acesso ao sistema."); }
 
-  await sb.rpc("prog_garantir_dia"); // cria o dia de hoje se ainda não existir
+  if (can("quadro.ver")) await sb.rpc("prog_garantir_dia"); // cria o dia de hoje se ainda não existir
   const hoje = await sb.rpc("prog_hoje");
   S.dia = hoje.data; S.hoje = hoje.data;
   const dl = await sb.from("prog_dias").select("dia").order("dia", { ascending: false }).limit(800);
@@ -1272,7 +1272,7 @@ async function abrirMapa() {
 // e recarrega a página quando a pessoa não estiver editando nada.
 async function assinaturaVersao() {
   try {
-    const txt = (await Promise.all(["app.js", "docs.js", "inicio.js", "envio.js", "indicadores.js", "historico.js", "manutencao.js", "style.css"].map((u) => fetch(u + "?_=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.text() : Promise.reject(r.status)))))).join("\u0000");
+    const txt = (await Promise.all(["app.js", "docs.js", "inicio.js", "envio.js", "indicadores.js", "historico.js", "manutencao.js", "rh.js", "tickets.js", "tickets-indicadores.js", "tickets/core.js", "tickets/writer.js", "style.css"].map((u) => fetch(u + "?_=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.text() : Promise.reject(r.status)))))).join("\u0000");
     let x = 0;
     for (let i = 0; i < txt.length; i++) x = (x * 31 + txt.charCodeAt(i)) | 0;
     return x + ":" + txt.length;
@@ -1291,7 +1291,7 @@ async function vigiarVersao() {
 }
 function ocupado() {
   const el = document.activeElement;
-  return !!document.querySelector(".modal, .drawer") || (el && /INPUT|TEXTAREA|SELECT/.test(el.tagName));
+  return !!S.semSalvar || !!document.querySelector(".modal, .drawer") || (el && /INPUT|TEXTAREA|SELECT/.test(el.tagName));
 }
 function mostrarNovaVersao() {
   avisoVersao = true;
