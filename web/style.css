@@ -576,6 +576,7 @@ html[data-tema="dark"] .hub-estrada{--rd-linha:#8fc3df;--asfalto:#07111a;--faixa
 }
 .tk-filtros select{width:auto;max-width:100%;min-height:40px}
 .tk-graf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.tk-graf.longo{grid-template-columns:minmax(0,1fr)}
 .ed .pn-card{background:var(--card)}.tk-rank{margin-top:14px}.tk-rank .pn-lab{flex-basis:32%}.tk-rank .pn-bar{background:#0A74AA}
 .tk-leg{display:flex;gap:14px;font-size:12px;color:var(--tx2);flex-wrap:wrap}.tk-leg i,.tk-dica i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 .tk-plot{display:flex;gap:8px;margin-top:26px}

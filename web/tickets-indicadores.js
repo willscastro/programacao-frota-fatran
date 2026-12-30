@@ -8,7 +8,7 @@ async function telaIndicadoresTickets() {
   S.tela = "tickets-ind";
   const corpo = h("div", {}, h("p", { class: "hint" }, "Carregando…"));
   cascaRH("m_painel", "Histórico e indicadores", "Como os tickets evoluem de um mês para o outro.", { nome: "Tickets", ir: telaTickets }, corpo);
-  const fe = await sb.from("rh_ticket_fechamentos").select("*").order("inicio", { ascending: false }).limit(24);
+  const fe = await sb.from("rh_ticket_fechamentos").select("*").order("inicio", { ascending: false }).limit(240);
   if (fe.error) { corpo.replaceChildren(h("div", { class: "err" }, traduzErro(fe.error))); return; }
   if (!fe.data.length) { corpo.replaceChildren(h("p", { class: "tk-info" }, "Os gráficos aparecem depois que o primeiro mês for salvo.")); return; }
   const folhas = [];
@@ -21,7 +21,7 @@ async function telaIndicadoresTickets() {
   const nomes = new Map(folhas.map((f) => [chave(f.motorista), f.motorista]));
   const base = fe.data.slice().reverse();
   const selM = h("select", { "aria-label": "Motorista", onchange: desenhar }, h("option", { value: "" }, "Todos os motoristas"), [...nomes].sort((a, b) => a[1].localeCompare(b[1])).map(([k, n]) => h("option", { value: k }, n)));
-  const selP = h("select", { "aria-label": "Período", onchange: desenhar }, [[6, "Últimos 6 meses"], [12, "Últimos 12 meses"], [24, "Últimos 24 meses"]].map(([v, t]) => h("option", { value: v, selected: v === 12 }, t)));
+  const selP = h("select", { "aria-label": "Período", onchange: desenhar }, [[6, "Últimos 6 meses"], [12, "Últimos 12 meses"], [24, "Últimos 24 meses"], [240, "Todo o histórico"]].map(([v, t]) => h("option", { value: v, selected: v === 12 }, t)));
   const area = h("div");
   corpo.replaceChildren(h("div", { class: "ed-barra tk-filtros" }, selM, selP), area);
 
@@ -46,7 +46,7 @@ async function telaIndicadoresTickets() {
         kpi("Utilizado em " + ult.rot, r0(ult.usado), varia("usado")), kpi("Total a pagar em " + ult.rot, ult.total == null ? "—" : r0(ult.total), ult.total == null ? "faltam dias antecipados" : varia("total")),
         quem ? kpi("Pernoites em " + ult.rot, ult.qpe, varia("qpe")) : kpi("Média por motorista", ult.n ? r0(ult.usado / ult.n) : "—", ult.n + " motoristas em " + ult.rot),
         kpi("Utilizado no período", r0(meses.reduce((t, x) => t + x.usado, 0)), meses.length + (meses.length === 1 ? " mês" : " meses"))),
-      h("div", { class: "tk-graf" },
+      h("div", { class: "tk-graf" + (meses.length > 24 ? " longo" : "") },
         colunas("Valor utilizado por mês", meses.map((x) => ({ rot: x.rot, partes: TK_TIPOS.map(([n, c, k]) => ({ n, c, v: x[k] })) })), true),
         colunas("Total a pagar por mês", meses.map((x) => ({ rot: x.rot, partes: [{ n: "Total a pagar", c: "#0A74AA", v: x.total }] })), false)),
       ...(top.length ? [h("div", { class: "tk-rank" }, barras("Motoristas com maior valor utilizado no período", top, r0))] : []),
